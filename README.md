@@ -10,7 +10,7 @@ API Spring Boot para registrar, consultar, editar y archivar citas de la Veterin
 
 ## Configuración local
 
-El servicio usa el puerto `8082`. Configura `DB_URL`, `DB_USER`, `DB_PASSWORD` y `JWT_SECRET` en el entorno local. `JWT_SECRET` debe coincidir con el valor configurado en Auth. CORS usa `APP_CORS_ALLOWED_ORIGIN` y, por defecto, permite `http://localhost:5173`.
+El servicio usa el puerto `8082` y su propia base `conecta_actividades`, separada de la base `conecta_auth` del servicio Auth. Puedes sobrescribir la conexión con `ACT_DB_URL`, `ACT_DB_USER` y `ACT_DB_PASSWORD`; por defecto usa MySQL local con el usuario `root` y contraseña vacía. Configura `JWT_SECRET` en el entorno local con el mismo valor que Auth. CORS usa `APP_CORS_ALLOWED_ORIGIN` y, por defecto, permite `http://localhost:5173`.
 
 No guardar contraseñas ni el secreto JWT en archivos versionados.
 
@@ -30,4 +30,4 @@ Desde esta carpeta, en PowerShell:
 
 Swagger UI está disponible en `http://localhost:8082/swagger-ui/index.html`.
 
-El perfil `prod` usa `ACT_DB_URL`, `ACT_DB_USER`, `ACT_DB_PASSWORD`, `JWT_SECRET` y `APP_CORS_ALLOWED_ORIGIN`. También limita el servicio a `127.0.0.1` para publicarlo mediante Nginx.
+El perfil `prod` requiere `ACT_DB_URL`, `ACT_DB_USER`, `ACT_DB_PASSWORD`, `JWT_SECRET` y `APP_CORS_ALLOWED_ORIGIN`. Usa un usuario MySQL propio para este servicio. También limita el servicio a `127.0.0.1` para publicarlo mediante Nginx.
