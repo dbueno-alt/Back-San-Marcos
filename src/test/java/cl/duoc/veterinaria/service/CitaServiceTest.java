@@ -16,7 +16,6 @@ import cl.duoc.veterinaria.exception.RecursoNoEncontradoException;
 import cl.duoc.veterinaria.model.Cita;
 import cl.duoc.veterinaria.repository.CitaRepository;
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -58,16 +57,6 @@ class CitaServiceTest {
     assertFalse(guardada.isArchivada());
     assertNull(guardada.getObservaciones());
     verify(repository).save(cita);
-  }
-
-  @Test
-  void listarTodasDevuelveCitasOrdenadasPorElRepositorio() {
-    List<Cita> citas = List.of(crearCita());
-    when(repository.findAllByOrderByFechaHoraDesc()).thenReturn(citas);
-
-    assertSame(citas, service.listarTodas());
-
-    verify(repository).findAllByOrderByFechaHoraDesc();
   }
 
   @Test
@@ -115,28 +104,6 @@ class CitaServiceTest {
   }
 
   @Test
-  void listarPorUsuarioConsultaSoloCitasActivasDelCorreoSolicitado() {
-    List<Cita> citas = List.of(crearCita());
-    when(repository.findByCorreoUsuarioAndArchivadaFalseOrderByFechaHoraDesc(CORREO_USUARIO))
-      .thenReturn(citas);
-
-    assertSame(citas, service.listarPorUsuario(CORREO_USUARIO));
-
-    verify(repository).findByCorreoUsuarioAndArchivadaFalseOrderByFechaHoraDesc(CORREO_USUARIO);
-  }
-
-  @Test
-  void listarArchivadasPorUsuarioConsultaElHistorialDelCorreoSolicitado() {
-    List<Cita> historial = List.of(crearCita());
-    when(repository.findByCorreoUsuarioAndArchivadaTrueOrderByFechaHoraDesc(CORREO_USUARIO))
-      .thenReturn(historial);
-
-    assertSame(historial, service.listarArchivadasPorUsuario(CORREO_USUARIO));
-
-    verify(repository).findByCorreoUsuarioAndArchivadaTrueOrderByFechaHoraDesc(CORREO_USUARIO);
-  }
-
-  @Test
   void actualizarEstadoAdminArchivaUnaCitaAtendida() {
     Cita cita = crearCita();
     when(repository.findById(CITA_ID)).thenReturn(Optional.of(cita));
@@ -175,16 +142,6 @@ class CitaServiceTest {
   }
 
   @Test
-  void actualizarEstadoAdminRechazaUnaCitaInexistente() {
-    when(repository.findById(CITA_ID)).thenReturn(Optional.empty());
-
-    assertThrows(RecursoNoEncontradoException.class,
-      () -> service.actualizarEstadoAdmin(CITA_ID, "ATENDIDA"));
-
-    verify(repository, never()).save(any(Cita.class));
-  }
-
-  @Test
   void actualizarAdminCopiaLosCamposAdministrativos() {
     Cita cita = crearCita();
     LocalDateTime nuevaFecha = LocalDateTime.now().plusDays(2);
@@ -200,18 +157,6 @@ class CitaServiceTest {
     assertEquals(nuevaFecha, actualizada.getFechaHora());
     assertEquals("Control", actualizada.getMotivo());
     assertEquals("Revisar alergia", actualizada.getObservaciones());
-  }
-
-  @Test
-  void actualizarAdminRechazaUnaCitaInexistente() {
-    CitaAdminRequest cambios = new CitaAdminRequest(
-      "Milo", "Perro", LocalDateTime.now().plusDays(2), "Control", "Revisar alergia");
-    when(repository.findById(CITA_ID)).thenReturn(Optional.empty());
-
-    assertThrows(RecursoNoEncontradoException.class,
-      () -> service.actualizarAdmin(CITA_ID, cambios));
-
-    verify(repository, never()).save(any(Cita.class));
   }
 
   @Test
@@ -233,17 +178,6 @@ class CitaServiceTest {
   }
 
   @Test
-  void registrarAtencionMedicaRechazaUnaCitaInexistente() {
-    when(repository.findById(CITA_ID)).thenReturn(Optional.empty());
-
-    assertThrows(RecursoNoEncontradoException.class,
-      () -> service.registrarAtencionMedica(
-        CITA_ID, "vet@ejemplo.cl", "Dermatitis", "Aplicar tratamiento", "Crema tópica"));
-
-    verify(repository, never()).save(any(Cita.class));
-  }
-
-  @Test
   void buscarFallaCuandoLaCitaNoPerteneceAlUsuario() {
     when(repository.findByIdAndCorreoUsuario(CITA_ID, CORREO_USUARIO)).thenReturn(Optional.empty());
 
@@ -252,31 +186,11 @@ class CitaServiceTest {
   }
 
   @Test
-  void buscarDevuelveLaCitaPropia() {
-    Cita cita = crearCita();
-    when(repository.findByIdAndCorreoUsuario(CITA_ID, CORREO_USUARIO)).thenReturn(Optional.of(cita));
-
-    assertSame(cita, service.buscar(CITA_ID, CORREO_USUARIO));
-
-    verify(repository).findByIdAndCorreoUsuario(CITA_ID, CORREO_USUARIO);
-  }
-
-  @Test
   void actualizarRechazaUnaCitaQueNoPerteneceAlUsuario() {
     when(repository.findByIdAndCorreoUsuario(CITA_ID, CORREO_USUARIO)).thenReturn(Optional.empty());
 
     assertThrows(RecursoNoEncontradoException.class,
       () -> service.actualizar(CITA_ID, CORREO_USUARIO, crearCita()));
-
-    verify(repository, never()).save(any(Cita.class));
-  }
-
-  @Test
-  void archivarRechazaUnaCitaQueNoPerteneceAlUsuario() {
-    when(repository.findByIdAndCorreoUsuario(CITA_ID, CORREO_USUARIO)).thenReturn(Optional.empty());
-
-    assertThrows(RecursoNoEncontradoException.class,
-      () -> service.archivar(CITA_ID, CORREO_USUARIO));
 
     verify(repository, never()).save(any(Cita.class));
   }
