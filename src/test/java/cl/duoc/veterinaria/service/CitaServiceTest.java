@@ -109,6 +109,19 @@ class CitaServiceTest {
   }
 
   @Test
+  void actualizarEstadoAdminArchivaUnaCitaCancelada() {
+    Cita cita = crearCita();
+    when(repository.findById(CITA_ID)).thenReturn(Optional.of(cita));
+    when(repository.save(cita)).thenReturn(cita);
+
+    Cita actualizada = service.actualizarEstadoAdmin(CITA_ID, "CANCELADA");
+
+    assertEquals("CANCELADA", actualizada.getEstado());
+    assertTrue(actualizada.isArchivada());
+    verify(repository).save(cita);
+  }
+
+  @Test
   void actualizarEstadoAdminMantieneActivaUnaCitaSolicitada() {
     Cita cita = crearCita();
     when(repository.findById(CITA_ID)).thenReturn(Optional.of(cita));
