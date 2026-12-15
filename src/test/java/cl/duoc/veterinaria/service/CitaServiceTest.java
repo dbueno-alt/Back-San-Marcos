@@ -61,6 +61,16 @@ class CitaServiceTest {
   }
 
   @Test
+  void listarTodasDevuelveCitasOrdenadasPorElRepositorio() {
+    List<Cita> citas = List.of(crearCita());
+    when(repository.findAllByOrderByFechaHoraDesc()).thenReturn(citas);
+
+    assertSame(citas, service.listarTodas());
+
+    verify(repository).findAllByOrderByFechaHoraDesc();
+  }
+
+  @Test
   void actualizarModificaSoloLosDatosEditablesDeUnaCitaPropia() {
     Cita actual = crearCita();
     Cita cambios = crearCita();
