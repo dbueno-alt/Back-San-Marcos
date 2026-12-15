@@ -215,6 +215,17 @@ class CitaServiceTest {
   }
 
   @Test
+  void registrarAtencionMedicaRechazaUnaCitaInexistente() {
+    when(repository.findById(CITA_ID)).thenReturn(Optional.empty());
+
+    assertThrows(RecursoNoEncontradoException.class,
+      () -> service.registrarAtencionMedica(
+        CITA_ID, "vet@ejemplo.cl", "Dermatitis", "Aplicar tratamiento", "Crema tópica"));
+
+    verify(repository, never()).save(any(Cita.class));
+  }
+
+  @Test
   void buscarFallaCuandoLaCitaNoPerteneceAlUsuario() {
     when(repository.findByIdAndCorreoUsuario(CITA_ID, CORREO_USUARIO)).thenReturn(Optional.empty());
 
