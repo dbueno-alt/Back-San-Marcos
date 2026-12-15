@@ -21,11 +21,17 @@ public class JwtService {
   }
 
   public Claims validar(String token) {
-    return Jwts.parser()
+    Claims claims = Jwts.parser()
       .verifyWith(clave())
       .requireIssuer(issuer)
       .build()
       .parseSignedClaims(token)
       .getPayload();
+
+    String tipo = claims.get("tipo", String.class);
+    if ("refresh".equals(tipo) || (tipo != null && !"access".equals(tipo))) {
+      throw new IllegalArgumentException("El token no es válido para acceder a la API.");
+    }
+    return claims;
   }
 }
