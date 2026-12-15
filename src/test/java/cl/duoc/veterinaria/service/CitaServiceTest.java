@@ -167,6 +167,16 @@ class CitaServiceTest {
   }
 
   @Test
+  void actualizarEstadoAdminRechazaUnaCitaInexistente() {
+    when(repository.findById(CITA_ID)).thenReturn(Optional.empty());
+
+    assertThrows(RecursoNoEncontradoException.class,
+      () -> service.actualizarEstadoAdmin(CITA_ID, "ATENDIDA"));
+
+    verify(repository, never()).save(any(Cita.class));
+  }
+
+  @Test
   void actualizarAdminCopiaLosCamposAdministrativos() {
     Cita cita = crearCita();
     LocalDateTime nuevaFecha = LocalDateTime.now().plusDays(2);
@@ -231,6 +241,16 @@ class CitaServiceTest {
 
     assertThrows(RecursoNoEncontradoException.class,
       () -> service.buscar(CITA_ID, CORREO_USUARIO));
+  }
+
+  @Test
+  void buscarDevuelveLaCitaPropia() {
+    Cita cita = crearCita();
+    when(repository.findByIdAndCorreoUsuario(CITA_ID, CORREO_USUARIO)).thenReturn(Optional.of(cita));
+
+    assertSame(cita, service.buscar(CITA_ID, CORREO_USUARIO));
+
+    verify(repository).findByIdAndCorreoUsuario(CITA_ID, CORREO_USUARIO);
   }
 
   @Test
