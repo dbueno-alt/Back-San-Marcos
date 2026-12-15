@@ -73,12 +73,17 @@ class CitaServiceTest {
   @Test
   void actualizarModificaSoloLosDatosEditablesDeUnaCitaPropia() {
     Cita actual = crearCita();
+    actual.setObservaciones("Nota interna del equipo");
     Cita cambios = crearCita();
     cambios.setNombreMascota("Luna");
     cambios.setEspecie("Gato");
     cambios.setFechaHora(LocalDateTime.now().plusDays(4));
     cambios.setMotivo("Vacunación anual");
     cambios.setRecordatorioSolicitado(true);
+    cambios.setCorreoUsuario("otra-persona@ejemplo.cl");
+    cambios.setEstado("ATENDIDA");
+    cambios.setArchivada(true);
+    cambios.setObservaciones("Intento de modificar una nota interna");
     when(repository.findByIdAndCorreoUsuario(CITA_ID, CORREO_USUARIO)).thenReturn(Optional.of(actual));
     when(repository.save(actual)).thenReturn(actual);
 
@@ -90,7 +95,10 @@ class CitaServiceTest {
     assertEquals(cambios.getFechaHora(), actualizada.getFechaHora());
     assertEquals("Vacunación anual", actualizada.getMotivo());
     assertTrue(actualizada.isRecordatorioSolicitado());
+    assertEquals(CORREO_USUARIO, actualizada.getCorreoUsuario());
     assertEquals("SOLICITADA", actualizada.getEstado());
+    assertFalse(actualizada.isArchivada());
+    assertEquals("Nota interna del equipo", actualizada.getObservaciones());
     verify(repository).save(actual);
   }
 
