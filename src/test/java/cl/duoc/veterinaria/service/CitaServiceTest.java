@@ -108,6 +108,17 @@ class CitaServiceTest {
   }
 
   @Test
+  void listarArchivadasPorUsuarioConsultaElHistorialDelCorreoSolicitado() {
+    List<Cita> historial = List.of(crearCita());
+    when(repository.findByCorreoUsuarioAndArchivadaTrueOrderByFechaHoraDesc(CORREO_USUARIO))
+      .thenReturn(historial);
+
+    assertSame(historial, service.listarArchivadasPorUsuario(CORREO_USUARIO));
+
+    verify(repository).findByCorreoUsuarioAndArchivadaTrueOrderByFechaHoraDesc(CORREO_USUARIO);
+  }
+
+  @Test
   void actualizarEstadoAdminArchivaUnaCitaAtendida() {
     Cita cita = crearCita();
     when(repository.findById(CITA_ID)).thenReturn(Optional.of(cita));
