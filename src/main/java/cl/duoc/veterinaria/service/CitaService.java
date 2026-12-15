@@ -34,7 +34,7 @@ public class CitaService {
     cita.setEspecie(datos.especie());
     cita.setFechaHora(datos.fechaHora());
     cita.setMotivo(datos.motivo());
-    cita.setObservaciones(datos.obvervaciones());
+    cita.setObservaciones(datos.observaciones());
     return repository.save(cita);
   }
 

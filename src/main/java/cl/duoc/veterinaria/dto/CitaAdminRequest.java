@@ -12,5 +12,5 @@ public record CitaAdminRequest(
     @NotBlank @Size(max = 50) String especie,
     @NotNull LocalDateTime fechaHora,
     @NotBlank @Size(max = 500) String motivo,
-    @Size(max = 999, message ="Las observaciones no pueden superar los 999 caracteres") String obvervaciones
+    @Size(max = 999, message = "Las observaciones no pueden superar los 999 caracteres") String observaciones
     ){}
