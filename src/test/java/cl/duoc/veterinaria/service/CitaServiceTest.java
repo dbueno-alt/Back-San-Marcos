@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -161,6 +162,26 @@ class CitaServiceTest {
 
     assertThrows(RecursoNoEncontradoException.class,
       () -> service.buscar(CITA_ID, CORREO_USUARIO));
+  }
+
+  @Test
+  void actualizarRechazaUnaCitaQueNoPerteneceAlUsuario() {
+    when(repository.findByIdAndCorreoUsuario(CITA_ID, CORREO_USUARIO)).thenReturn(Optional.empty());
+
+    assertThrows(RecursoNoEncontradoException.class,
+      () -> service.actualizar(CITA_ID, CORREO_USUARIO, crearCita()));
+
+    verify(repository, never()).save(any(Cita.class));
+  }
+
+  @Test
+  void archivarRechazaUnaCitaQueNoPerteneceAlUsuario() {
+    when(repository.findByIdAndCorreoUsuario(CITA_ID, CORREO_USUARIO)).thenReturn(Optional.empty());
+
+    assertThrows(RecursoNoEncontradoException.class,
+      () -> service.archivar(CITA_ID, CORREO_USUARIO));
+
+    verify(repository, never()).save(any(Cita.class));
   }
 
   private Cita crearCita() {
