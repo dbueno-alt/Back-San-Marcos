@@ -139,6 +139,18 @@ class CitaServiceTest {
   }
 
   @Test
+  void actualizarAdminRechazaUnaCitaInexistente() {
+    CitaAdminRequest cambios = new CitaAdminRequest(
+      "Milo", "Perro", LocalDateTime.now().plusDays(2), "Control", "Revisar alergia");
+    when(repository.findById(CITA_ID)).thenReturn(Optional.empty());
+
+    assertThrows(RecursoNoEncontradoException.class,
+      () -> service.actualizarAdmin(CITA_ID, cambios));
+
+    verify(repository, never()).save(any(Cita.class));
+  }
+
+  @Test
   void registrarAtencionMedicaGuardaAtencionYArchivaLaCita() {
     Cita cita = crearCita();
     when(repository.findById(CITA_ID)).thenReturn(Optional.of(cita));
