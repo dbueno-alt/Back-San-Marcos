@@ -16,6 +16,7 @@ import cl.duoc.veterinaria.exception.RecursoNoEncontradoException;
 import cl.duoc.veterinaria.model.Cita;
 import cl.duoc.veterinaria.repository.CitaRepository;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -93,6 +94,17 @@ class CitaServiceTest {
       () -> service.actualizar(CITA_ID, CORREO_USUARIO, crearCita()));
 
     verify(repository, never()).save(archivada);
+  }
+
+  @Test
+  void listarPorUsuarioConsultaSoloCitasActivasDelCorreoSolicitado() {
+    List<Cita> citas = List.of(crearCita());
+    when(repository.findByCorreoUsuarioAndArchivadaFalseOrderByFechaHoraDesc(CORREO_USUARIO))
+      .thenReturn(citas);
+
+    assertSame(citas, service.listarPorUsuario(CORREO_USUARIO));
+
+    verify(repository).findByCorreoUsuarioAndArchivadaFalseOrderByFechaHoraDesc(CORREO_USUARIO);
   }
 
   @Test
@@ -207,6 +219,18 @@ class CitaServiceTest {
       () -> service.archivar(CITA_ID, CORREO_USUARIO));
 
     verify(repository, never()).save(any(Cita.class));
+  }
+
+  @Test
+  void archivarMarcaComoArchivadaLaCitaPropia() {
+    Cita cita = crearCita();
+    when(repository.findByIdAndCorreoUsuario(CITA_ID, CORREO_USUARIO)).thenReturn(Optional.of(cita));
+    when(repository.save(cita)).thenReturn(cita);
+
+    service.archivar(CITA_ID, CORREO_USUARIO);
+
+    assertTrue(cita.isArchivada());
+    verify(repository).save(cita);
   }
 
   private Cita crearCita() {
