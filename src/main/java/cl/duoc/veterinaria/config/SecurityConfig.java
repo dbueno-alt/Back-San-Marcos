@@ -33,8 +33,10 @@ public class SecurityConfig {
         .requestMatchers("/api/v1/veterinario/**").hasAnyRole("VETERINARIO", "ADMIN")
         .requestMatchers("/api/v1/citas/**").authenticated()
         .anyRequest().denyAll())
-      .exceptionHandling(errors -> errors.authenticationEntryPoint(
-        new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+      .exceptionHandling(errors -> errors
+        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
+        .accessDeniedHandler((request, response, exception) ->
+          response.setStatus(HttpStatus.FORBIDDEN.value())))
       .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
       .build();
   }
