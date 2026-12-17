@@ -1,0 +1,482 @@
+{
+  "info": {
+    "_postman_id": "d771cd7c-fb5d-4f4c-a9ad-0aa7fd95c101",
+    "name": "Veterinaria San Marcos - API integrada",
+    "description": "Flujos manuales para Auth y Citas conforme a Guias 15-17: JWT, renovacion y rotacion, CRUD, validacion y control de roles. Ejecutar con las variables del entorno de ejemplo.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth - Login USER",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{authBaseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Login USER responde 200\", function () { pm.response.to.have.status(200); });",
+              "const data = pm.response.json();",
+              "pm.test(\"La respuesta contiene tokens y rol USER\", function () {",
+              "  pm.expect(data.token).to.be.a(\"string\");",
+              "  pm.expect(data.refreshToken).to.be.a(\"string\");",
+              "  pm.expect(data.rol).to.eql(\"USER\");",
+              "});",
+              "pm.environment.set(\"accessToken\", data.token);",
+              "pm.environment.set(\"refreshToken\", data.refreshToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth - Renovar tokens",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{authBaseUrl}}/auth/renovar",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.environment.set(\"previousRefreshToken\", pm.environment.get(\"refreshToken\"));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"La renovacion responde 200\", function () { pm.response.to.have.status(200); });",
+              "const data = pm.response.json();",
+              "pm.test(\"La renovacion entrega ambos tokens\", function () {",
+              "  pm.expect(data.token).to.be.a(\"string\");",
+              "  pm.expect(data.refreshToken).to.be.a(\"string\");",
+              "});",
+              "pm.environment.set(\"accessToken\", data.token);",
+              "pm.environment.set(\"refreshToken\", data.refreshToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth - Rechazar refresh token ya utilizado (401)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{authBaseUrl}}/auth/renovar",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refreshToken\": \"{{previousRefreshToken}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"El refresh token anterior queda invalidado\", function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Citas - Crear cita valida (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{backBaseUrl}}/v1/citas",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombreMascota\": \"Luna\",\n  \"especie\": \"Perro\",\n  \"fechaHora\": \"{{fechaCita}}\",\n  \"motivo\": \"Control preventivo\",\n  \"recordatorioSolicitado\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const fecha = new Date(Date.now() + 24 * 60 * 60 * 1000);",
+              "pm.environment.set(\"fechaCita\", fecha.toISOString().slice(0, 19));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Crear cita responde 201\", function () { pm.response.to.have.status(201); });",
+              "const data = pm.response.json();",
+              "pm.test(\"La API inicializa el estado y la cita queda activa\", function () {",
+              "  pm.expect(data.id).to.exist;",
+              "  pm.expect(data.estado).to.eql(\"SOLICITADA\");",
+              "  pm.expect(data.archivada).to.eql(false);",
+              "});",
+              "pm.environment.set(\"citaId\", String(data.id));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Citas - Listar citas propias activas (200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{backBaseUrl}}/v1/citas",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Listar citas responde 200\", function () { pm.response.to.have.status(200); });",
+              "const citas = pm.response.json();",
+              "pm.test(\"La respuesta incluye la cita creada\", function () {",
+              "  pm.expect(citas.some((cita) => String(cita.id) === String(pm.environment.get(\"citaId\")))).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Citas - Actualizar cita propia (200)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{backBaseUrl}}/v1/citas/{{citaId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombreMascota\": \"Luna\",\n  \"especie\": \"Perro\",\n  \"fechaHora\": \"{{fechaCita}}\",\n  \"motivo\": \"Control preventivo actualizado\",\n  \"recordatorioSolicitado\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const fecha = new Date(Date.now() + 24 * 60 * 60 * 1000);",
+              "pm.environment.set(\"fechaCita\", fecha.toISOString().slice(0, 19));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Actualizar cita responde 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"El motivo actualizado queda guardado\", function () {",
+              "  pm.expect(pm.response.json().motivo).to.eql(\"Control preventivo actualizado\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Citas - Archivar cita propia (204)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{backBaseUrl}}/v1/citas/{{citaId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Archivar cita responde 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Citas - Consultar historial archivado (200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{backBaseUrl}}/v1/citas/historial",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Consultar historial responde 200\", function () { pm.response.to.have.status(200); });",
+              "const citas = pm.response.json();",
+              "pm.test(\"La cita archivada aparece en el historial\", function () {",
+              "  pm.expect(citas.some((cita) => String(cita.id) === String(pm.environment.get(\"citaId\")) && cita.archivada === true)).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Seguridad - USER no puede listar citas administrativas (403)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{backBaseUrl}}/v1/admin/citas",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"El rol USER recibe 403\", function () { pm.response.to.have.status(403); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth - Login ADMIN",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{authBaseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Login ADMIN responde 200\", function () { pm.response.to.have.status(200); });",
+              "const data = pm.response.json();",
+              "pm.test(\"La cuenta tiene rol ADMIN\", function () { pm.expect(data.rol).to.eql(\"ADMIN\"); });",
+              "pm.environment.set(\"adminAccessToken\", data.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Seguridad - ADMIN puede listar todas las citas (200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{backBaseUrl}}/v1/admin/citas",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminAccessToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"El rol ADMIN recibe 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Validacion - Rechazar cita incompleta (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{backBaseUrl}}/v1/citas",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombreMascota\": \"\",\n  \"especie\": \"\",\n  \"fechaHora\": \"2000-01-01T10:00:00\",\n  \"motivo\": \"\",\n  \"recordatorioSolicitado\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Los datos invalidos responden 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
+

@@ -64,3 +64,7 @@ docker compose down
 Swagger UI está disponible en `http://localhost:8082/swagger-ui/index.html`.
 
 El perfil `prod` requiere `ACT_DB_URL`, `ACT_DB_USER`, `ACT_DB_PASSWORD`, `JWT_SECRET` y `APP_CORS_ALLOWED_ORIGIN`. Usa un usuario MySQL propio para este servicio. También limita el servicio a `127.0.0.1` para publicarlo mediante Nginx.
+
+## Pruebas manuales de API
+
+La colección Postman y un entorno local de ejemplo cubren autenticación, renovación y rotación de JWT, CRUD de citas, validación y restricciones por rol. Importa los archivos de [postman](postman/) y completa las credenciales locales antes de ejecutarlos.
