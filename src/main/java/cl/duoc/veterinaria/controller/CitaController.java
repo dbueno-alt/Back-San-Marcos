@@ -1,5 +1,6 @@
 package cl.duoc.veterinaria.controller;
 
+import cl.duoc.veterinaria.dto.CitaClienteRequest;
 import cl.duoc.veterinaria.model.Cita;
 import cl.duoc.veterinaria.service.CitaService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -69,9 +70,10 @@ public class CitaController {
     @ApiResponse(responseCode = "400", description = "Los datos no cumplen las validaciones."),
     @ApiResponse(responseCode = "401", description = "Falta un token de acceso válido.")
   })
-  public ResponseEntity<Cita> crear(@Valid @RequestBody Cita cita, Principal usuario) {
+  public ResponseEntity<Cita> crear(
+      @Valid @RequestBody CitaClienteRequest solicitud, Principal usuario) {
     return ResponseEntity.status(HttpStatus.CREATED)
-      .body(service.guardar(cita, usuario.getName()));
+      .body(service.guardar(solicitud, usuario.getName()));
   }
 
   @PutMapping("/{id}")

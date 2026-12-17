@@ -1,6 +1,7 @@
 package cl.duoc.veterinaria.service;
 
 import cl.duoc.veterinaria.dto.CitaAdminRequest;
+import cl.duoc.veterinaria.dto.CitaClienteRequest;
 import cl.duoc.veterinaria.exception.RecursoNoEncontradoException;
 import cl.duoc.veterinaria.model.Cita;
 import cl.duoc.veterinaria.repository.CitaRepository;
@@ -51,10 +52,14 @@ public class CitaService {
       .orElseThrow(() -> new RecursoNoEncontradoException("Cita no encontrada: " + id));
   }
 
-  public Cita guardar(Cita cita, String correoUsuario) {
-    cita.setId(null);
+  public Cita guardar(CitaClienteRequest solicitud, String correoUsuario) {
+    Cita cita = new Cita();
+    cita.setNombreMascota(solicitud.nombreMascota());
+    cita.setEspecie(solicitud.especie());
+    cita.setFechaHora(solicitud.fechaHora());
+    cita.setMotivo(solicitud.motivo());
+    cita.setRecordatorioSolicitado(solicitud.recordatorioSolicitado());
     cita.setCorreoUsuario(correoUsuario);
-    cita.setObservaciones(null);
     cita.setEstado("SOLICITADA");
     cita.setArchivada(false);
     return repository.save(cita);

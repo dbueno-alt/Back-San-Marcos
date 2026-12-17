@@ -12,6 +12,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import cl.duoc.veterinaria.dto.CitaAdminRequest;
+import cl.duoc.veterinaria.dto.CitaClienteRequest;
 import cl.duoc.veterinaria.exception.RecursoNoEncontradoException;
 import cl.duoc.veterinaria.model.Cita;
 import cl.duoc.veterinaria.repository.CitaRepository;
@@ -40,23 +41,25 @@ class CitaServiceTest {
 
   @Test
   void guardarAsignaPropietarioYEstadoInicial() {
-    Cita cita = crearCita();
-    cita.setId(CITA_ID);
-    cita.setCorreoUsuario("otro@ejemplo.cl");
-    cita.setEstado("ATENDIDA");
-    cita.setArchivada(true);
-    cita.setObservaciones("No debe conservarse al crear");
-    when(repository.save(cita)).thenReturn(cita);
+    CitaClienteRequest solicitud = new CitaClienteRequest(
+      "Nube", "Perro", LocalDateTime.now().plusDays(1), "Control", true);
+    when(repository.save(any(Cita.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
 
-    Cita guardada = service.guardar(cita, CORREO_USUARIO);
+    Cita guardada = service.guardar(solicitud, CORREO_USUARIO);
 
-    assertSame(cita, guardada);
     assertNull(guardada.getId());
     assertEquals(CORREO_USUARIO, guardada.getCorreoUsuario());
+    assertEquals("Nube", guardada.getNombreMascota());
+    assertEquals("Perro", guardada.getEspecie());
+    assertTrue(guardada.isRecordatorioSolicitado());
     assertEquals("SOLICITADA", guardada.getEstado());
     assertFalse(guardada.isArchivada());
     assertNull(guardada.getObservaciones());
-    verify(repository).save(cita);
+    assertNull(guardada.getDiagnostico());
+    assertNull(guardada.getIndicaciones());
+    assertNull(guardada.getReceta());
+    assertNull(guardada.getVeterinarioAtiende());
+    verify(repository).save(guardada);
   }
 
   @Test
