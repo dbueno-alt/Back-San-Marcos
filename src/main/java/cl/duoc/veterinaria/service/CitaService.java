@@ -65,16 +65,16 @@ public class CitaService {
     return repository.save(cita);
   }
 
-  public Cita actualizar(Long id, String correoUsuario, Cita datos) {
+  public Cita actualizar(Long id, String correoUsuario, CitaClienteRequest datos) {
     Cita actual = buscar(id, correoUsuario);
     if (actual.isArchivada()) {
       throw new RecursoNoEncontradoException("Cita no encontrada: " + id);
     }
-    actual.setNombreMascota(datos.getNombreMascota());
-    actual.setEspecie(datos.getEspecie());
-    actual.setFechaHora(datos.getFechaHora());
-    actual.setMotivo(datos.getMotivo());
-    actual.setRecordatorioSolicitado(datos.isRecordatorioSolicitado());
+    actual.setNombreMascota(datos.nombreMascota());
+    actual.setEspecie(datos.especie());
+    actual.setFechaHora(datos.fechaHora());
+    actual.setMotivo(datos.motivo());
+    actual.setRecordatorioSolicitado(datos.recordatorioSolicitado());
     return repository.save(actual);
   }
 

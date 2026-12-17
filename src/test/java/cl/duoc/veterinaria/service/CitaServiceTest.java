@@ -66,16 +66,8 @@ class CitaServiceTest {
   void actualizarModificaSoloLosDatosEditablesDeUnaCitaPropia() {
     Cita actual = crearCita();
     actual.setObservaciones("Nota interna del equipo");
-    Cita cambios = crearCita();
-    cambios.setNombreMascota("Luna");
-    cambios.setEspecie("Gato");
-    cambios.setFechaHora(LocalDateTime.now().plusDays(4));
-    cambios.setMotivo("Vacunación anual");
-    cambios.setRecordatorioSolicitado(true);
-    cambios.setCorreoUsuario("otra-persona@ejemplo.cl");
-    cambios.setEstado("ATENDIDA");
-    cambios.setArchivada(true);
-    cambios.setObservaciones("Intento de modificar una nota interna");
+    CitaClienteRequest cambios = new CitaClienteRequest(
+      "Luna", "Gato", LocalDateTime.now().plusDays(4), "Vacunación anual", true);
     when(repository.findByIdAndCorreoUsuario(CITA_ID, CORREO_USUARIO)).thenReturn(Optional.of(actual));
     when(repository.save(actual)).thenReturn(actual);
 
@@ -84,7 +76,7 @@ class CitaServiceTest {
     assertSame(actual, actualizada);
     assertEquals("Luna", actualizada.getNombreMascota());
     assertEquals("Gato", actualizada.getEspecie());
-    assertEquals(cambios.getFechaHora(), actualizada.getFechaHora());
+    assertEquals(cambios.fechaHora(), actualizada.getFechaHora());
     assertEquals("Vacunación anual", actualizada.getMotivo());
     assertTrue(actualizada.isRecordatorioSolicitado());
     assertEquals(CORREO_USUARIO, actualizada.getCorreoUsuario());
@@ -101,7 +93,8 @@ class CitaServiceTest {
     when(repository.findByIdAndCorreoUsuario(CITA_ID, CORREO_USUARIO)).thenReturn(Optional.of(archivada));
 
     assertThrows(RecursoNoEncontradoException.class,
-      () -> service.actualizar(CITA_ID, CORREO_USUARIO, crearCita()));
+      () -> service.actualizar(CITA_ID, CORREO_USUARIO,
+        new CitaClienteRequest("Nube", "Perro", LocalDateTime.now().plusDays(1), "Control", false)));
 
     verify(repository, never()).save(archivada);
   }
@@ -193,7 +186,8 @@ class CitaServiceTest {
     when(repository.findByIdAndCorreoUsuario(CITA_ID, CORREO_USUARIO)).thenReturn(Optional.empty());
 
     assertThrows(RecursoNoEncontradoException.class,
-      () -> service.actualizar(CITA_ID, CORREO_USUARIO, crearCita()));
+      () -> service.actualizar(CITA_ID, CORREO_USUARIO,
+        new CitaClienteRequest("Nube", "Perro", LocalDateTime.now().plusDays(1), "Control", false)));
 
     verify(repository, never()).save(any(Cita.class));
   }

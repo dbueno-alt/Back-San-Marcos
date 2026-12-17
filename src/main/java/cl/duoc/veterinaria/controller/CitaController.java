@@ -80,13 +80,13 @@ public class CitaController {
   @Operation(summary = "Actualizar una cita", description = "Modifica una cita activa que pertenezca al usuario autenticado.")
   @ApiResponses({
     @ApiResponse(responseCode = "200", description = "Cita actualizada."),
-    @ApiResponse(responseCode = "400", description = "Los datos no cumplen las validaciones."),
+    @ApiResponse(responseCode = "400", description = "Los datos editables no cumplen las validaciones."),
     @ApiResponse(responseCode = "401", description = "Falta un token de acceso válido."),
     @ApiResponse(responseCode = "404", description = "La cita no existe, no pertenece al usuario o ya está archivada.")
   })
   public Cita actualizar(@PathVariable Long id,
-      @Valid @RequestBody Cita cita, Principal usuario) {
-    return service.actualizar(id, usuario.getName(), cita);
+      @Valid @RequestBody CitaClienteRequest solicitud, Principal usuario) {
+    return service.actualizar(id, usuario.getName(), solicitud);
   }
 
   @DeleteMapping("/{id}")
