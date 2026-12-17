@@ -22,6 +22,39 @@ Desde esta carpeta, en PowerShell:
 .\mvnw.cmd spring-boot:run
 ```
 
+## Entorno local con Docker Compose
+
+Back se ejecuta con un contenedor MySQL y un volumen propios, separados de Auth. Desde esta carpeta:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Completa en `.env` `ACT_DB_PASSWORD`, `ACT_DB_ROOT_PASSWORD` y `JWT_SECRET`. El secreto JWT debe ser el mismo que configuraste en el `.env` de Auth. Si aún no generaste el secreto, puedes crear uno Base64 en PowerShell:
+
+```powershell
+$bytes = [byte[]]::new(64)
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+[Convert]::ToBase64String($bytes)
+$rng.Dispose()
+```
+
+Levanta el servicio y su base independiente:
+
+```powershell
+docker compose up --build -d
+docker compose ps
+```
+
+Back queda disponible en `http://localhost:8082` y su MySQL local en `127.0.0.1:3308`. Los datos persisten en el volumen `citas-mysql-data`. Auth y su base se levantan por separado desde su propio repositorio. Este Compose es para desarrollo local; no reutilices las credenciales locales en producción.
+
+Para detener los contenedores sin borrar la base:
+
+```powershell
+docker compose down
+```
+
 ## Endpoints principales
 
 - `/api/v1/citas`: CRUD de las citas propias del usuario autenticado.

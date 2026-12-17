@@ -1,0 +1,39 @@
+services:
+  citas-db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: conecta_actividades
+      MYSQL_USER: ${ACT_DB_USER:?Define ACT_DB_USER in .env}
+      MYSQL_PASSWORD: ${ACT_DB_PASSWORD:?Define ACT_DB_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${ACT_DB_ROOT_PASSWORD:?Define ACT_DB_ROOT_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:3308:3306"
+    volumes:
+      - citas-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping --host=127.0.0.1 --user=root --password=\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  citas-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      ACT_DB_URL: "jdbc:mysql://citas-db:3306/conecta_actividades?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      ACT_DB_USER: ${ACT_DB_USER:?Define ACT_DB_USER in .env}
+      ACT_DB_PASSWORD: ${ACT_DB_PASSWORD:?Define ACT_DB_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET in .env}
+      APP_CORS_ALLOWED_ORIGIN: ${APP_CORS_ALLOWED_ORIGIN:-http://localhost:5173}
+    ports:
+      - "127.0.0.1:8082:8082"
+    depends_on:
+      citas-db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  citas-mysql-data:
