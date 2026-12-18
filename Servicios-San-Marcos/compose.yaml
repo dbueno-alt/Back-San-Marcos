@@ -1,0 +1,39 @@
+services:
+  servicios-db:
+    image: mysql:8.4
+    command: ["--innodb-buffer-pool-size=64M", "--performance-schema=OFF", "--max-connections=30"]
+    mem_limit: 384m
+    environment:
+      MYSQL_DATABASE: conecta_servicios
+      MYSQL_USER: ${SRV_DB_USER:?Set SRV_DB_USER in .env}
+      MYSQL_PASSWORD: ${SRV_DB_PASSWORD:?Set SRV_DB_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${SRV_DB_ROOT_PASSWORD:?Set SRV_DB_ROOT_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:3309:3306"
+    volumes:
+      - servicios-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping --host=127.0.0.1 --user=root --password=\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+  servicios-api:
+    build: .
+    mem_limit: 512m
+    environment:
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx384m
+      SRV_DB_URL: jdbc:mysql://servicios-db:3306/conecta_servicios?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SRV_DB_USER: ${SRV_DB_USER:?Set SRV_DB_USER in .env}
+      SRV_DB_PASSWORD: ${SRV_DB_PASSWORD:?Set SRV_DB_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      APP_CORS_ALLOWED_ORIGIN: ${APP_CORS_ALLOWED_ORIGIN:-http://localhost:5173}
+    ports:
+      - "127.0.0.1:8083:8083"
+    depends_on:
+      servicios-db:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  servicios-mysql-data:
