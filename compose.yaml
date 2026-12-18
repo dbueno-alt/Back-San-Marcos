@@ -1,6 +1,8 @@
 services:
   citas-db:
     image: mysql:8.4
+    command: ["--innodb-buffer-pool-size=64M", "--performance-schema=OFF", "--max-connections=30"]
+    mem_limit: 384m
     environment:
       MYSQL_DATABASE: conecta_actividades
       MYSQL_USER: ${ACT_DB_USER:?Define ACT_DB_USER in .env}
@@ -22,7 +24,9 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    mem_limit: 512m
     environment:
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx384m
       ACT_DB_URL: "jdbc:mysql://citas-db:3306/conecta_actividades?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
       ACT_DB_USER: ${ACT_DB_USER:?Define ACT_DB_USER in .env}
       ACT_DB_PASSWORD: ${ACT_DB_PASSWORD:?Define ACT_DB_PASSWORD in .env}
