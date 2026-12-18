@@ -2,8 +2,6 @@
 
 API Spring Boot para registrar, consultar, editar y archivar citas de la Veterinaria San Marcos. Auth administra las cuentas; este servicio valida los JWT y gestiona las citas.
 
-Este repositorio es un servicio desplegable independiente. Es propietario de los datos de citas en su base MySQL y no consulta las tablas de Auth; recibe la identidad y el rol mediante el JWT firmado por Auth.
-
 ## Requisitos
 
 - Java 17 o superior.
@@ -61,7 +59,7 @@ docker compose down
 
 - `/api/v1/citas`: CRUD de las citas propias del usuario autenticado.
 - `/api/v1/citas/historial`: historial archivado del usuario.
-- `/api/v1/admin/citas`: listado administrativo y cambio de estado; requiere rol `ADMIN` o `RECEPCIONISTA`.
+- `/api/v1/admin/citas`: listado administrativo y cambio de estado; requiere rol `ADMIN`.
 
 Swagger UI está disponible en `http://localhost:8082/swagger-ui/index.html`.
 
